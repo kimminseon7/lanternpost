@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>등불 우체부</title>
+<link rel="icon" href="images/icon.png">
+<style>
+  :root {
+    --bg: #1B223F;
+    --text: #F2E6CF;
+    --button: #FACB90;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.7;
+    word-break: keep-all;
+  }
+
+  a { color: var(--text); }
+
+  section {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 10vw 120px;
+  }
+
+  /* 제목 글꼴: 나눔손글씨 펜 (SIL OFL 1.1, Google Fonts에서 내려받음, fonts/OFL.txt) */
+  @font-face {
+    font-family: "Nanum Pen Script";
+    src: url("fonts/NanumPenScript-Regular.ttf") format("truetype");
+    font-display: swap;
+  }
+  .hero h1, .hero .sub, .section-title, .intro h2, .bar .name {
+    font-family: "Nanum Pen Script", cursive;
+    font-weight: 400;
+  }
+
+  .section-title {
+    font-size: 52px;
+    margin-bottom: 40px;
+  }
+
+  /* 첫 화면 */
+  .hero {
+    background: url("images/cover.png") center / cover no-repeat;
+    min-height: 0;
+    justify-content: center;
+    aspect-ratio: 1141 / 505;
+    padding: 0;
+    margin-bottom: max(0px, calc(100vh - 100vw * 505 / 1141));
+  }
+  .hero h1 {
+    margin-left: 50%;
+    text-align: center;
+    font-size: 9vw;
+    line-height: 1;
+    text-shadow: 0 0 18px rgba(250, 203, 144, 0.55);
+  }
+  .hero .sub {
+    margin-left: 50%;
+    margin-top: 2.2vw;
+    text-align: center;
+    font-size: max(16px, 3.2vw);
+    line-height: 1.3;
+    opacity: 0.9;
+  }
+
+  /* 소개 */
+  .intro .definition { font-size: 18px; opacity: 0.8; margin-bottom: 32px; }
+  .intro h2 { font-size: 52px; margin-bottom: 24px; }
+  .intro p { font-size: 18px; }
+  .keywords { margin-top: 24px; font-size: 16px; opacity: 0.8; letter-spacing: 2px; }
+  .tags { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; }
+  .tags span {
+    border: 1px solid rgba(242, 230, 207, 0.4);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 14px;
+  }
+  .meta p { font-size: 16px; margin-top: 4px; }
+  .note { margin-top: 32px; font-size: 13px; opacity: 0.6; }
+
+  /* 특징, 한 판의 흐름 */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+  .card {
+    border-top: 1px solid rgba(242, 230, 207, 0.3);
+    padding-top: 24px;
+  }
+  .card h3 { font-size: 22px; margin-bottom: 12px; }
+  .card p { font-size: 16px; opacity: 0.9; }
+  .card strong { font-weight: 700; }
+  .flow .lead { margin-bottom: 32px; opacity: 0.8; }
+  /* 한 판의 흐름: 시간 순서대로 한 줄씩 */
+  .steps { list-style: none; max-width: 760px; }
+  .steps li {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 24px;
+    padding: 24px 0;
+    border-top: 1px solid rgba(242, 230, 207, 0.3);
+  }
+  .steps li:last-child { border-bottom: 1px solid rgba(242, 230, 207, 0.3); }
+  .steps .time { font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .steps h3 { font-size: 22px; margin-bottom: 4px; }
+  .steps p { font-size: 16px; }
+
+  /* 로드맵 */
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 16px; border-bottom: 1px solid rgba(242, 230, 207, 0.2); }
+  th { opacity: 0.7; font-weight: 400; }
+  .message { margin-top: 40px; }
+
+  /* 자주 묻는 질문 */
+  details { border-bottom: 1px solid rgba(242, 230, 207, 0.2); padding: 20px 0; }
+  summary { cursor: pointer; font-size: 18px; font-weight: 700; }
+  details p { margin-top: 12px; opacity: 0.85; }
+  .contact {
+    margin-top: 48px;
+    border: 1px solid rgba(242, 230, 207, 0.2);
+    padding: 32px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .contact a { text-decoration: none; }
+  .policy { margin-top: 32px; font-size: 14px; opacity: 0.7; }
+
+  /* 아래 고정 바 */
+  .bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 10vw;
+    background: rgba(27, 34, 63, 0.92);
+    border-top: 1px solid rgba(242, 230, 207, 0.15);
+    z-index: 10;
+  }
+  .bar .name { font-size: 28px; }
+  .btn {
+    background: var(--button);
+    color: var(--bg);
+    text-decoration: none;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 999px;
+  }
+
+  /* 휴대폰 */
+  @media (max-width: 768px) {
+    html { scroll-snap-type: none; }
+    section { min-height: auto; padding: 72px 24px; }
+    .hero { padding: 0; margin-bottom: 0; }
+    .section-title, .intro h2 { font-size: 38px; }
+    .cards { grid-template-columns: 1fr; }
+    .steps li { grid-template-columns: 72px 1fr; gap: 16px; }
+    .steps .time { font-size: 24px; }
+    .bar { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 첫 화면 -->
+  <section class="hero" id="hero">
+    <h1>등불 우체부</h1>
+    <p class="sub">불을 켜면, 길이 됩니다.</p>
+  </section>
+
+  <!-- 소개 -->
+  <section class="intro" id="intro">
+    <p class="definition">하룻밤 10분, 빛으로 경로를 그리는 모바일 퍼즐</p>
+    <h2>빛이 닿는 곳이 길이 됩니다.</h2>
+    <p>등불을 켜면 사라졌던 밤길이 드러납니다.</p>
+    <p>기름이 다 떨어지기 전에 편지를 전해 주세요.</p>
+    <p>편지마다 주민들의 작은 이야기가 담겨 있습니다.</p>
+    <p class="keywords">작은 빛　따뜻한 연결　느린 밤</p>
+    <div class="tags">
+      <span>#밤길퍼즐</span>
+      <span>#편지배달</span>
+      <span>#모바일퍼즐</span>
+    </div>
+    <div class="meta">
+      <p>모바일 (출시일 미정)</p>
+      <p>제작자 : 김민선</p>
+      <p>문의 : <a href="mailto:kimminsuy49@g.shingu.ac.kr">kimminsuy49@g.shingu.ac.kr</a></p>
+    </div>
+    <p class="note">커버, 아이콘, 본문 이미지는 모두 콘셉트 이미지 (AI 생성)입니다.</p>
+  </section>
+
+  <!-- 특징 -->
+  <section class="features" id="features">
+    <h2 class="section-title">빛으로 길을 여는 퍼즐</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>빛으로 길 열기</h3>
+        <p>등불이 비추는 곳만 걸을 수 있습니다. <strong>가로등</strong>을 톡 눌러 불을 옮겨 붙이면 길이 오래 남습니다.</p>
+      </div>
+      <div class="card">
+        <h3>배달 순서 짜기</h3>
+        <p>등불 기름은 한정되어 있습니다. 어느 집부터 들를지 손가락으로 <strong>경로</strong>를 그려 보는 것이 퍼즐입니다.</p>
+      </div>
+      <div class="card">
+        <h3>주민 이야기 모으기</h3>
+        <p>배달을 마치면 편지 한 장이 열립니다. 편지를 모을수록 <strong>마을의 비밀</strong>이 드러납니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 한 판의 흐름 -->
+  <section class="flow" id="flow">
+    <h2 class="section-title">한 판의 흐름</h2>
+    <p class="lead">아직 만들지 않은 게임이라 의도한 흐름입니다. 하룻밤은 약 10분입니다.</p>
+    <ol class="steps">
+      <li>
+        <p class="time">3분</p>
+        <div>
+          <h3>1 고른다</h3>
+          <p>갈림길에서 배달할 순서를 정합니다.</p>
+        </div>
+      </li>
+      <li>
+        <p class="time">5분</p>
+        <div>
+          <h3>2 옮긴다</h3>
+          <p>가로등에 불을 옮겨 길을 남깁니다.</p>
+        </div>
+      </li>
+      <li>
+        <p class="time">8분</p>
+        <div>
+          <h3>3 건넨다</h3>
+          <p>기름이 다하기 전, 마지막 편지를 건넵니다.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 로드맵 -->
+  <section class="roadmap" id="roadmap">
+    <h2 class="section-title">로드맵</h2>
+    <table>
+      <thead>
+        <tr><th>단계</th><th>결과물</th><th>현재 상태</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>지금</td><td>기획서와 랜딩페이지</td><td>기획 중</td></tr>
+        <tr><td>2027 상반기</td><td>하룻밤이 끝까지 돌아가는 프로토타입</td><td>미정</td></tr>
+        <tr><td>미정</td><td>정식 출시</td><td>미정</td></tr>
+        <tr><td>출시 이후</td><td>미정</td><td>미정</td></tr>
+      </tbody>
+    </table>
+    <div class="card message">
+      <h3>개발자 한마디</h3>
+      <p>혼자 기획 중입니다. 등불로 길을 여는 10분이 즐거운지 알고 싶습니다.</p>
+    </div>
+  </section>
+
+  <!-- 자주 묻는 질문 -->
+  <section class="faq" id="faq">
+    <h2 class="section-title">자주 묻는 질문</h2>
+    <details>
+      <summary>어떤 게임인가요?</summary>
+      <p>등불로 밤길을 밝히며 마을 곳곳에 편지를 배달하는 퍼즐 어드벤처입니다.</p>
+    </details>
+    <details>
+      <summary>한 판은 얼마나 걸리나요?</summary>
+      <p>하룻밤 약 10분입니다.</p>
+    </details>
+    <details>
+      <summary>어떤 기기에서 할 수 있나요?</summary>
+      <p>Android와 iOS입니다.</p>
+    </details>
+    <details>
+      <summary>언제 해 볼 수 있나요?</summary>
+      <p>아직 기획 단계라 데모와 출시 시기는 미정입니다.</p>
+    </details>
+    <details>
+      <summary>가격은 얼마인가요?</summary>
+      <p>미정입니다.</p>
+    </details>
+    <div class="card contact">
+      <h3><a href="mailto:kimminsuy49@g.shingu.ac.kr">문의 메일 보내기</a></h3>
+      <p>이 게임에 대한 의견을 메일로 받고 있습니다.</p>
+    </div>
+    <p class="policy"><a href="privacy.html">개인정보 처리방침</a> · <a href="terms.html">이용약관</a></p>
+  </section>
+
+  <!-- 아래 고정 바 -->
+  <div class="bar">
+    <span class="name">등불 우체부</span>
+    <a class="btn" href="mailto:kimminsuy49@g.shingu.ac.kr">문의 메일 보내기</a>
+  </div>
+
+</body>
+</html>
